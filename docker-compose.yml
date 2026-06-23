@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  service-payment:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: service-payment
+    image: service-payment:v1.0.0
+    env_file:
+      ./.env
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "10"
+    restart: always
+    ports:
+      - "8880:8080"
+    networks:
+      - kong_kong-net
+  postgres-payment-service:
+    container_name: postgres-payment-service
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: lcg8fobi
+      POSTGRES_DB: postgres-payment-service
+      TZ: Asia/Ho_Chi_Minh
+    command: [ "postgres", "-c", "timezone=Asia/Ho_Chi_Minh" ]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - kong_kong-net
+networks:
+  kong_kong-net:
+    external: true
+volumes:
+  postgres_data:
